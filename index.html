@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Моя мечта 📱</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Карточка */
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 25px;
+    width: 380px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+img { width: 150px; }
+
+.money {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* Прогресс */
+.progress-bar {
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress {
+    height: 20px;
+    width: 0%;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+}
+
+/* Кнопки */
+.btn {
+    margin: 5px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 20px;
+    background: #4facfe;
+    color: white;
+    cursor: pointer;
+}
+
+.btn:hover { background: #00c6ff; }
+
+/* Донаты */
+.donations {
+    margin-top: 15px;
+    max-height: 120px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 14px;
+}
+
+/* Анимация спасибо */
+.thanks {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: black;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    display: none;
+}
+
+/* Ввод */
+input {
+    padding: 8px;
+    width: 70%;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<img src="https://images.samsung.com/is/image/samsung/p6pim/global/sm-a556/placeholder.png">
+
+<h2>Samsung A56 📱</h2>
+<p>Коплю на мечту 💙</p>
+
+<div class="money" id="money">0 / 30000 сом</div>
+
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+</div>
+
+<input id="name" placeholder="Твоё имя">
+<br><br>
+<input type="number" id="amount" placeholder="Сумма">
+
+<br><br>
+<button class="btn" onclick="donate()">Отправить 💰</button>
+
+<br><br>
+<button class="btn" onclick="showPay()">Как оплатить</button>
+
+<div id="pay" style="display:none;">
+<p><b>MBank:</b> номер родителя</p>
+<p>или QR ниже 👇</p>
+<img src="qr.png" width="120">
+</div>
+
+<div class="donations" id="donations"></div>
+
+</div>
+
+<div class="thanks" id="thanks">Спасибо за донат! 🎉</div>
+
+<audio id="sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<script>
+let goal = 30000;
+
+let current = localStorage.getItem("money") ? parseInt(localStorage.getItem("money")) : 0;
+let list = localStorage.getItem("list") ? JSON.parse(localStorage.getItem("list")) : [];
+
+update();
+
+function donate() {
+    let name = document.getElementById("name").value || "Аноним";
+    let amount = parseInt(document.getElementById("amount").value);
+
+    if(!amount || amount <= 0) {
+        alert("Введите сумму");
+        return;
+    }
+
+    current += amount;
+    if(current > goal) current = goal;
+
+    list.unshift(name + " — " + amount + " сом");
+
+    localStorage.setItem("money", current);
+    localStorage.setItem("list", JSON.stringify(list));
+
+    document.getElementById("name").value = "";
+    document.getElementById("amount").value = "";
+
+    showThanks();
+    playSound();
+    update();
+}
+
+function update() {
+    document.getElementById("money").innerText = current + " / " + goal + " сом";
+
+    let percent = (current / goal) * 100;
+    document.getElementById("progress").style.width = percent + "%";
+
+    let html = "";
+    list.slice(0,10).forEach(i => html += "<div>" + i + "</div>");
+    document.getElementById("donations").innerHTML = html;
+}
+
+function showPay() {
+    document.getElementById("pay").style.display = "block";
+}
+
+function showThanks() {
+    let el = document.getElementById("thanks");
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 2000);
+}
+
+function playSound() {
+    document.getElementById("sound").play();
+}
+</script>
+
+</body>
+</html>
